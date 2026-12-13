@@ -98,6 +98,9 @@ function layout() {
   L.actR = Math.min((W * 0.88) / (2 * 2.6), H * 0.13, 118);
   L.starR = clamp(Math.min(W, H) * 0.014, 7, 13);
   L.starY = H - L.starR * 2.1;
+  /* the action's name under its circle must stay above the star row */
+  L.actR = Math.max(40, Math.min(L.actR, (L.starY - L.starR - 20 - L.btnY) / 1.32));
+  L.chipR = Math.max(36, Math.min(L.chipR, (L.starY - L.starR - 20 - L.btnY) / 1.32));
 }
 
 /* ---------------- små hjälpare ---------------- */
@@ -664,7 +667,7 @@ function drawSpel() {
   drawHearts(G.t);
 
   if (G.phase === 'gissa' || G.phase === 'gissat') drawFeelingChips();
-  else if (G.phase === 'handla') drawActionChips(r.val);
+  else if (G.phase === 'handla') drawActionChips(G.valOrd || r.val);
   drawStars();
 }
 
@@ -732,6 +735,8 @@ function startRunda() {
   const r = RUNDOR[G.runda];
   G.kansla = r.k; G.phase = 'gissa'; G.wrongId = null; G.wrongT = 0;
   G.happy = false; G.until = 0; G.bubble = null; G.heartT = 0;
+  /* the kind action is listed first: show the two in random order, or it is always the left one */
+  G.valOrd = Math.random() < 0.5 ? r.val.slice() : r.val.slice().reverse();
   speak(r.saga + ' Hur känner kompisen?', true);
 }
 
